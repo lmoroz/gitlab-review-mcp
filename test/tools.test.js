@@ -30,7 +30,7 @@ function errorText(result) {
 describe('gitlab-review-mcp tools', () => {
   let gitlab
   let client
-  const mr = { project: 'redo/frontend', iid: 7 }
+  const mr = { project: 'group/project', iid: 7 }
 
   before(async () => {
     gitlab = await startFakeGitLab()
@@ -59,7 +59,7 @@ describe('gitlab-review-mcp tools', () => {
   })
 
   it('reads a merge request by URL and sends the token header', async () => {
-    const data = parse(await client.callTool({ name: 'get_merge_request', arguments: { url: `${gitlab.baseUrl}/redo/frontend/-/merge_requests/7/diffs?view=inline` } }))
+    const data = parse(await client.callTool({ name: 'get_merge_request', arguments: { url: `${gitlab.baseUrl}/group/project/-/merge_requests/7/diffs?view=inline` } }))
     assert.equal(data.diff_refs.head_sha, HEAD_SHA)
     assert.equal(data.author, 'author')
     assert.equal(gitlab.requests[0].path, MR_PATH)
@@ -67,13 +67,13 @@ describe('gitlab-review-mcp tools', () => {
   })
 
   it('refuses a URL of another GitLab host', async () => {
-    const text = errorText(await client.callTool({ name: 'get_merge_request', arguments: { url: 'https://evil.example.com/redo/frontend/-/merge_requests/7' } }))
+    const text = errorText(await client.callTool({ name: 'get_merge_request', arguments: { url: 'https://evil.example.com/group/project/-/merge_requests/7' } }))
     assert.match(text, /configured for/)
     assert.equal(gitlab.requests.length, 0)
   })
 
   it('requires url or project with iid', async () => {
-    const text = errorText(await client.callTool({ name: 'get_merge_request', arguments: { project: 'redo/frontend' } }))
+    const text = errorText(await client.callTool({ name: 'get_merge_request', arguments: { project: 'group/project' } }))
     assert.match(text, /Pass either url/)
   })
 

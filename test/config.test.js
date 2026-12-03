@@ -32,6 +32,6 @@ describe('resolveMergeRequest', () => {
   })
 
   it('accepts project and iid', () => {
-    assert.deepEqual(resolveMergeRequest({ project: 'redo/frontend', iid: 3 }, 'https://git.example.com'), { project: 'redo/frontend', iid: 3 })
+    assert.deepEqual(resolveMergeRequest({ project: 'group/project', iid: 3 }, 'https://git.example.com'), { project: 'group/project', iid: 3 })
   })
 })
