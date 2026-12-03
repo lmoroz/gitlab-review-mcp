@@ -16,7 +16,7 @@ MCP-сервер для код-ревью merge request в self-hosted GitLab: �
 ## Установка
 
 ```bash
-git clone <адрес репозитория> && cd gitlab-review-mcp && npm ci
+git clone https://github.com/lmoroz/gitlab-review-mcp.git && cd gitlab-review-mcp && npm ci
 ```
 
 ## Переменные окружения
