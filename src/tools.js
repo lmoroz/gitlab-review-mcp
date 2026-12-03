@@ -203,6 +203,59 @@ export function registerTools(server, client, { baseUrl, readOnly }) {
     }),
   )
 
+  server.registerTool(
+    'find_merge_requests',
+    {
+      title: 'Find merge requests',
+      description: `Finds merge requests of a project by source branch, target branch and state, most recently updated first. Use it to get the merge request of a branch before publishing review comments. ${UNTRUSTED_NOTE}`,
+      inputSchema: {
+        project: z.string().min(1).describe('Project path such as group/project, or numeric project id'),
+        source_branch: z.string().min(1).optional().describe('Exact source branch name'),
+        target_branch: z.string().min(1).optional().describe('Exact target branch name'),
+        state: z.enum(['opened', 'closed', 'merged', 'locked', 'all']).optional().describe('Merge request state; defaults to opened'),
+        limit: z.number().int().min(1).max(100).optional().describe('Maximum number of results; defaults to 20'),
+      },
+      annotations: READ_ANNOTATIONS,
+    },
+    safely(async ({ project, source_branch: sourceBranch, target_branch: targetBranch, state = 'opened', limit = 20 }) => {
+      const mergeRequests = await client.get(`/projects/${encodeURIComponent(project.replace(/^\/+|\/+$/g, ''))}/merge_requests`, {
+        source_branch: sourceBranch,
+        target_branch: targetBranch,
+        state,
+        order_by: 'updated_at',
+        sort: 'desc',
+        per_page: limit,
+      })
+
+      return mergeRequests.map((mr) => ({
+        iid: mr.iid,
+        title: mr.title,
+        state: mr.state,
+        draft: mr.draft ?? mr.work_in_progress ?? false,
+        author: mr.author?.username ?? null,
+        source_branch: mr.source_branch,
+        target_branch: mr.target_branch,
+        sha: mr.sha,
+        web_url: mr.web_url,
+        updated_at: mr.updated_at,
+      }))
+    }),
+  )
+
+  server.registerTool(
+    'get_current_user',
+    {
+      title: 'Get current user',
+      description: 'Returns the GitLab user who owns the token: id, username and name. Use the username to tell own comments from comments of other people.',
+      inputSchema: {},
+      annotations: READ_ANNOTATIONS,
+    },
+    safely(async () => {
+      const user = await client.get('/user')
+      return { id: user.id, username: user.username, name: user.name }
+    }),
+  )
+
   if (readOnly) {
     return
   }
