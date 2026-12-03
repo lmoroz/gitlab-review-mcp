@@ -92,6 +92,13 @@ export async function startFakeGitLab() {
     }
 
     switch (key) {
+      case 'GET /api/v4/user':
+        return send(response, 200, { id: 42, username: 'reviewer', name: 'Reviewer', email: 'reviewer@example.com' })
+      case 'GET /api/v4/projects/group%2Fproject/merge_requests': {
+        const all = [mergeRequest(baseUrl), { ...mergeRequest(baseUrl), iid: 8, source_branch: 'feature/y' }]
+        const branch = url.searchParams.get('source_branch')
+        return send(response, 200, all.filter((mr) => !branch || mr.source_branch === branch))
+      }
       case `GET ${MR_PATH}`:
         return send(response, 200, mergeRequest(baseUrl))
       case `GET ${MR_PATH}/diffs`: {

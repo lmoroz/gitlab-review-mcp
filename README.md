@@ -54,7 +54,8 @@ claude mcp add gitlab-review --scope user -e GITLAB_URL=https://git.host.com -e 
 
 ## Инструменты
 
-Каждый инструмент принимает MR либо ссылкой `url`, либо парой `project` (`group/project` или числовой id) и `iid`.
+Инструменты, работающие с одним MR, принимают его либо ссылкой `url`, либо парой `project` (`group/project` или числовой id) и `iid`.
+`find_merge_requests` принимает только `project`, `get_current_user` — ничего.
 Ссылка на другой хост отклоняется.
 
 Чтение:
@@ -65,6 +66,8 @@ claude mcp add gitlab-review --scope user -e GITLAB_URL=https://git.host.com -e 
 | `list_merge_request_versions` | Версии диффа с SHA коммитов |
 | `get_merge_request_diffs` | Изменённые файлы последней версии с диффами; фильтр `paths`, режим `summary_only` |
 | `list_discussions` | Треды с заметками, авторами, позициями и статусом; `only_unresolved`, `include_system` |
+| `find_merge_requests` | MR проекта по `source_branch`, `target_branch` и `state` (по умолчанию `opened`), свежие первыми |
+| `get_current_user` | Владелец токена: `id`, `username`, `name` |
 
 Запись:
 

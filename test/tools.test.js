@@ -6,7 +6,14 @@ import { createServer } from '../src/server.js'
 import { HEAD_SHA, MR_PATH, TOKEN, startFakeGitLab } from './fake-gitlab.js'
 
 const WRITE_TOOLS = ['create_diff_comment', 'create_general_comment', 'reply_to_discussion', 'resolve_discussion']
-const READ_TOOLS = ['get_merge_request', 'list_merge_request_versions', 'get_merge_request_diffs', 'list_discussions']
+const READ_TOOLS = [
+  'get_merge_request',
+  'list_merge_request_versions',
+  'get_merge_request_diffs',
+  'list_discussions',
+  'find_merge_requests',
+  'get_current_user',
+]
 
 async function connect(config) {
   const server = createServer(config)
@@ -86,6 +93,24 @@ describe('gitlab-review-mcp tools', () => {
     const filtered = parse(await client.callTool({ name: 'get_merge_request_diffs', arguments: { ...mr, paths: ['b.js'], summary_only: true } }))
     assert.deepEqual(filtered.files.map((file) => file.new_path), ['c.js'])
     assert.equal(filtered.files[0].diff, undefined)
+  })
+
+  it('finds merge requests by source branch with default filters', async () => {
+    const found = parse(await client.callTool({ name: 'find_merge_requests', arguments: { project: '/group/project/', source_branch: 'feature/x' } }))
+    assert.deepEqual(found.map((mr) => mr.iid), [7])
+    assert.equal(found[0].web_url, `${gitlab.baseUrl}/group/project/-/merge_requests/7`)
+
+    const { query } = gitlab.requests[0]
+    assert.equal(gitlab.requests[0].path, '/api/v4/projects/group%2Fproject/merge_requests')
+    assert.equal(query.get('source_branch'), 'feature/x')
+    assert.equal(query.get('state'), 'opened')
+    assert.equal(query.get('per_page'), '20')
+    assert.equal(query.has('target_branch'), false)
+  })
+
+  it('returns the token owner without email', async () => {
+    const user = parse(await client.callTool({ name: 'get_current_user', arguments: {} }))
+    assert.deepEqual(user, { id: 42, username: 'reviewer', name: 'Reviewer' })
   })
 
   it('lists versions', async () => {
