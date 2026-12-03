@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 
 export const TOKEN = 'test-token-value'
 export const HEAD_SHA = 'ccccccc1111111111111111111111111111111111'
-export const MR_PATH = '/api/v4/projects/redo%2Ffrontend/merge_requests/7'
+export const MR_PATH = '/api/v4/projects/group%2Fproject/merge_requests/7'
 
 function mergeRequest(baseUrl) {
   return {
@@ -17,7 +17,7 @@ function mergeRequest(baseUrl) {
     target_branch: 'main',
     sha: HEAD_SHA,
     diff_refs: { base_sha: 'aaaaaaa', start_sha: 'bbbbbbb', head_sha: HEAD_SHA },
-    web_url: `${baseUrl}/redo/frontend/-/merge_requests/7`,
+    web_url: `${baseUrl}/group/project/-/merge_requests/7`,
   }
 }
 
